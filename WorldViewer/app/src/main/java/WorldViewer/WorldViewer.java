@@ -1,4 +1,4 @@
-package FXVisualizer;
+package WorldViewer;
 
 import java.io.IOException;
 import java.io.InputStream;

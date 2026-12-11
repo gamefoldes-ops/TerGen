@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "tegren-mod",
+	"version": "${version}",
+	"name": "TerGen",
+	"description": "HZ",
+	"authors": [
+		"Petlyuk Nikolay & Renat"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/tegren-mod/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"tergen.oopproject.TerGen"
+		],
+		"client": [
+			"tergen.oopproject.client.TerGenClient"
+		]
+	},
+	"mixins": [
+		"tegren-mod.mixins.json",
+		{
+			"config": "tegren-mod.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
