@@ -44,6 +44,13 @@ application {
     mainClass = "App"
 }
 
+// Позволяет передать путь к региону без экранирования пробелов:
+//   ./gradlew run -Pworld="D:/.../saves/New World/.../r.0.0.mca"
+// Значение свойства Gradle не разбирается по пробелам, в отличие от --args.
+tasks.named<JavaExec>("run") {
+    (project.findProperty("world") as String?)?.let { args = listOf(it) }
+}
+
 tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
