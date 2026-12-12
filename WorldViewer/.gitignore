@@ -4,4 +4,7 @@
 # Ignore Gradle build output directory
 build
 
+# VS Code Java extension output directory (compiled classes and copied resources)
+bin
+
 .vscode
