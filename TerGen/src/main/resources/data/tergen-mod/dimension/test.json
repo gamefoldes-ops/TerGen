@@ -1,0 +1,11 @@
+{
+  "type": "tergen-mod:test",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "tergen-mod:myworld",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "minecraft:plains"
+    }
+  }
+}

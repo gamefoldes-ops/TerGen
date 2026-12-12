@@ -15,7 +15,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"tegren-mod" {
+		"tergen-mod" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}

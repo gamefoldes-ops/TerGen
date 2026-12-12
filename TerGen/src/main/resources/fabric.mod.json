@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"id": "tegren-mod",
+	"id": "tergen-mod",
 	"version": "${version}",
 	"name": "TerGen",
 	"description": "HZ",
@@ -12,7 +12,7 @@
 		"sources": "https://github.com/FabricMC/fabric-example-mod"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/tegren-mod/icon.png",
+	"icon": "assets/tergen-mod/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
@@ -23,9 +23,9 @@
 		]
 	},
 	"mixins": [
-		"tegren-mod.mixins.json",
+		"tergen-mod.mixins.json",
 		{
-			"config": "tegren-mod.client.mixins.json",
+			"config": "tergen-mod.client.mixins.json",
 			"environment": "client"
 		}
 	],

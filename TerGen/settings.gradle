@@ -10,4 +10,4 @@ pluginManagement {
 }
 
 // Should match your modid
-rootProject.name = 'tegren-mod'
+rootProject.name = 'tergen-mod'
