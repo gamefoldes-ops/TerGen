@@ -49,11 +49,12 @@ public class SaveReader {
                 ? castCompound(level)
                 : root;
 
-        Object status = chunk.get("Status");
-        if (status != null && !"minecraft:full".equals(status)) return null;
-
+        // 26.4 renamed the key to lowercase "status" and uses stages that still
+        // carry terrain (minecraft:initialize_light), so filtering by status text
+        // drops valid chunks. Filter by content instead.
         if (!chunk.containsKey("sections")) return null;
-        return ChunkData.fromNbt(chunk);
+        ChunkData data = ChunkData.fromNbt(chunk);
+        return data.hasTerrain() ? data : null;
     }
 
     private static int readInt(byte[] bytes, int offset) {
@@ -92,6 +93,29 @@ public class SaveReader {
         return (Map<String, Object>) value;
     }
 
+    /**
+     * Block name out of one palette entry. The encoding differs between saves:
+     *   List&lt;String&gt;         26.4, when no block in the section has properties
+     *   Map{Name, Properties}    older saves (1.18 .. 26.3)
+     *   Map{id, properties}      26.4, when properties exist
+     *   Map{"" -> id}            26.4, plain entry inside a List&lt;Compound&gt;
+     */
+    @SuppressWarnings("unchecked")
+    private static String blockName(Object entry) {
+        if (entry instanceof String s) return s;
+        if (!(entry instanceof Map)) return null;
+
+        Map<String, Object> m = (Map<String, Object>) entry;
+        for (String key : new String[]{"Name", "id", ""}) {
+            Object v = m.get(key);
+            if (v instanceof String s) return s;
+        }
+        for (Object v : m.values()) {          // любой единственный строковый тег
+            if (v instanceof String s) return s;
+        }
+        return null;
+    }
+
     @SuppressWarnings("unchecked")
     public static String[][][] unpack(Map<String, Object> chunk) {
         String[][][] out = new String[16][HEIGHT][16];
@@ -110,7 +134,7 @@ public class SaveReader {
             if (palette == null || palette.isEmpty()) continue;
             String[] names = new String[palette.size()];
             for (int i = 0; i < palette.size(); i++) {
-                names[i] = (String) ((Map<String, Object>) palette.get(i)).get("Name");
+                names[i] = blockName(palette.get(i));
             }
 
             long[] data = (long[]) bs.get("data");
@@ -258,6 +282,14 @@ public class SaveReader {
 
         public String top(int lx, int lz) {
             return surface[lz * 16 + lx];
+        }
+
+        /** True when at least one column has a non-air block. */
+        public boolean hasTerrain() {
+            for (String s : surface) {
+                if (s != null && !"minecraft:air".equals(s)) return true;
+            }
+            return false;
         }
 
         public int topY(int lx, int lz) {

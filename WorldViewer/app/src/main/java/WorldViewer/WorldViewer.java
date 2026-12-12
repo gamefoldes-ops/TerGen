@@ -2,15 +2,18 @@ package WorldViewer;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
 import javafx.application.Application;
+import javafx.geometry.Insets;
 import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelWriter;
@@ -36,6 +39,16 @@ public class WorldViewer extends Application {
         try {
             List<SaveReader.ChunkData> chunks = loadChunks();
             if (chunks.isEmpty()) {
+                Label note = new Label(
+                        "Не загружено ни одного чанка.\n\n"
+                        + "Вариант 1 — указать файл региона:\n"
+                        + "  ./gradlew run -Pworld=\"C:/.../region/r.0.0.mca\"\n\n"
+                        + "Вариант 2 — положить r.<x>.<z>.mca в\n"
+                        + "  app/src/main/resources/\n"
+                        + "и восстановить удалённые: git restore app/src/main/resources");
+                note.setWrapText(true);
+                note.setPadding(new Insets(20));
+                root.setCenter(note);
                 return;
             }
 
@@ -67,11 +80,21 @@ public class WorldViewer extends Application {
 
     private List<SaveReader.ChunkData> loadChunks() throws IOException {
         List<String> args = getParameters().getRaw();
+        System.out.println("args received: " + args.size() + " -> " + args);
         if (!args.isEmpty()) {
-            return SaveReader.readRegion(Path.of(args.get(0)));
+            Path file = Path.of(args.get(0));
+            if (!Files.exists(file)) {
+                throw new IOException("Region file not found:\n" + file.toAbsolutePath()
+                        + "\n\nIf several args are listed above instead of one, the path was"
+                        + " split on a space - launch with -Pworld=\"...\"");
+            }
+            System.out.println("reading one region: " + file.toAbsolutePath());
+            return SaveReader.readRegion(file);
         }
 
-
+        System.out.println("no argument - scanning resources app/src/main/resources"
+                + " for r." + (-REGION_RANGE) + "." + (-REGION_RANGE)
+                + " .. r." + REGION_RANGE + "." + REGION_RANGE);
         List<SaveReader.ChunkData> chunks = new ArrayList<>();
         List<String> loaded = new ArrayList<>();
 
@@ -89,6 +112,8 @@ public class WorldViewer extends Application {
             }
         }
 
+        System.out.println("regions from resources: " + loaded.size() + " " + loaded);
+        System.out.println("chunks total: " + chunks.size());
         return chunks;
     }
 
