@@ -80,20 +80,20 @@ public class WorldViewer extends Application {
 
     private List<SaveReader.ChunkData> loadChunks() throws IOException {
         List<String> args = getParameters().getRaw();
-        System.out.println("аргументов получено: " + args.size() + " -> " + args);
+        System.out.println("args received: " + args.size() + " -> " + args);
         if (!args.isEmpty()) {
             Path file = Path.of(args.get(0));
             if (!Files.exists(file)) {
-                throw new IOException("Файл региона не найден:\n" + file.toAbsolutePath()
-                        + "\n\nЕсли выше видно несколько аргументов вместо одного —"
-                        + " путь разрезало по пробелу, запускай через -Pworld=");
+                throw new IOException("Region file not found:\n" + file.toAbsolutePath()
+                        + "\n\nIf several args are listed above instead of one, the path was"
+                        + " split on a space - launch with -Pworld=\"...\"");
             }
-            System.out.println("читаю один регион: " + file.toAbsolutePath());
+            System.out.println("reading one region: " + file.toAbsolutePath());
             return SaveReader.readRegion(file);
         }
 
-        System.out.println("аргумента нет -> перебираю ресурсы app/src/main/resources"
-                + " в диапазоне r." + (-REGION_RANGE) + "." + (-REGION_RANGE)
+        System.out.println("no argument - scanning resources app/src/main/resources"
+                + " for r." + (-REGION_RANGE) + "." + (-REGION_RANGE)
                 + " .. r." + REGION_RANGE + "." + REGION_RANGE);
         List<SaveReader.ChunkData> chunks = new ArrayList<>();
         List<String> loaded = new ArrayList<>();
@@ -112,8 +112,8 @@ public class WorldViewer extends Application {
             }
         }
 
-        System.out.println("регионов из ресурсов: " + loaded.size() + " " + loaded);
-        System.out.println("чанков всего: " + chunks.size());
+        System.out.println("regions from resources: " + loaded.size() + " " + loaded);
+        System.out.println("chunks total: " + chunks.size());
         return chunks;
     }
 
